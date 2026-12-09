@@ -74,7 +74,9 @@ It opens with a sample snapshot of `fixtures/SampleApplication`. Use **Open snap
 
 ## Safe mode and `--trust`
 
-Loading a project with MSBuild runs build logic from the repository. ArchLens therefore defaults to **safe mode**: it reads project files as XML, compiles sources against the framework reference assemblies, and never evaluates MSBuild or runs source generators. Package types stay unresolved and every edge is capped at `high` confidence.
+Loading a project with MSBuild runs build logic from the repository. ArchLens therefore defaults to **safe mode**: it reads project files, `Directory.Build.props` and `Directory.Packages.props` as XML, compiles sources against the framework reference assemblies, and never evaluates MSBuild or runs source generators. Every edge is capped at `high` confidence.
+
+NuGet packages that are already in your local cache are referenced as metadata, with their dependencies taken from each `.nuspec`. Add `--fetch-packages` to download missing ones from nuget.org. Only `lib/` and `ref/` assemblies are extracted (to `~/.archlens/packages`) and read; no package scripts, targets or analyzers run. On Microsoft eShop this lifts resolved references from 31% to 84% without executing any of its build.
 
 Pass `--trust` on code you would build anyway, such as your own repositories or CI:
 
@@ -108,6 +110,7 @@ Two runs on the same input produce byte-identical `graph.json` and `findings.jso
 | `AL-COV-001` | Project failed to load | major |
 | `AL-COV-002` | More than 10% of a project's references unresolved | minor |
 | `AL-DYN-001` | Call through reflection or `dynamic` | info |
+| `AL-DATA-001` | EF Core query or write inside a loop (N+1 query) | major |
 
 ## Exit codes
 
@@ -117,6 +120,19 @@ Two runs on the same input produce byte-identical `graph.json` and `findings.jso
 | 3 | Analysis failed |
 | 4 | Usage error |
 | 130 | Cancelled |
+
+## How it is built
+
+| Project | Role |
+|---|---|
+| `ArchLens.Graph` | Language-neutral graph model, stable ids, deterministic JSON, Tarjan SCC, roll-ups and coupling metrics |
+| `ArchLens.Analysis.DotNet` | The Roslyn adapter: safe and trusted loading, declarations, calls, references, tables, and loop and transaction context. The only project that references `Microsoft.CodeAnalysis` |
+| `ArchLens.Findings` | Rules that turn the graph into findings with severity, confidence and evidence |
+| `ArchLens.Migration` | Extraction impact analysis for a proposed service boundary |
+| `ArchLens.Cli` | The `archlens` command |
+| `dashboard/` | Vue 3 + Cytoscape.js snapshot explorer |
+
+Engines only see the graph, so another language adapter can feed the same rules.
 
 ## Contributing
 
