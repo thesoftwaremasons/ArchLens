@@ -4,6 +4,8 @@
     <Project Path="src/ArchLens.Cli/ArchLens.Cli.csproj" />
     <Project Path="src/ArchLens.Findings/ArchLens.Findings.csproj" />
     <Project Path="src/ArchLens.Graph/ArchLens.Graph.csproj" />
+    <Project Path="src/ArchLens.Mcp/ArchLens.Mcp.csproj" />
+    <Project Path="src/ArchLens.Migration/ArchLens.Migration.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/ArchLens.IntegrationTests/ArchLens.IntegrationTests.csproj" />

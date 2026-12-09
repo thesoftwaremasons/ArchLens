@@ -1,5 +1,6 @@
 using ArchLens.Analysis.DotNet;
 using ArchLens.Findings;
+using ArchLens.Graph.Metrics;
 using ArchLens.Graph.Model;
 
 namespace ArchLens.IntegrationTests;
@@ -123,7 +124,7 @@ public class PlantedFactsTests
 
         Assert.Contains(findings.Findings, f => f.RuleId == "AL-COV-002" && f.Subjects.Nodes.Contains(result.Graph.Nodes.Single(n => n.Kind == NodeKind.Project && n.Name == "Shop.Broken").Id));
         Assert.Contains(result.Graph.Edges, e => e.UnresolvedReason == UnresolvedReason.MissingReference);
-        Assert.Equal(7, result.Coverage.Projects.Loaded);
+        Assert.Equal(8, result.Coverage.Projects.Loaded);
     }
 
     [Fact]
@@ -133,5 +134,39 @@ public class PlantedFactsTests
 
         Assert.All(result.Graph.Edges, e => Assert.All(e.Occurrences, o => Assert.NotNull(result.Graph.FindEvidence(o.Evidence))));
         Assert.All(findings.Findings, f => Assert.NotEmpty(f.Evidence));
+    }
+
+    [Fact]
+    public async Task Shared_kernel_is_stable_and_web_host_is_unstable()
+    {
+        var (result, _) = await Fixture.AnalyzeAsync(AnalysisMode.Safe);
+
+        var projects = CouplingMetrics.Components(result.Graph, NodeKind.Project).ToDictionary(m => m.Name);
+
+        Assert.Equal(0.0, projects["Shop.Shared"].Instability);
+        Assert.Equal(1.0, projects["Shop.Web"].Instability);
+        Assert.True(projects["Shop.Shared"].AfferentCoupling >= 4);
+    }
+
+    [Fact]
+    public async Task Flags_a_query_inside_a_loop()
+    {
+        var (_, findings) = await Fixture.AnalyzeAsync(AnalysisMode.Safe);
+
+        var finding = Assert.Single(findings.Findings, f => f.RuleId == "AL-DATA-001");
+
+        Assert.Contains("InventoryService.Available reads stock_items inside a foreach loop", finding.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Ends_a_transaction_scope_at_a_commit_helper()
+    {
+        var (result, _) = await Fixture.AnalyzeAsync(AnalysisMode.Safe);
+
+        var publish = result.Graph.Edge("OrderService.CheckoutAndNotify", EdgeKind.Calls, "PaymentLedger.Record");
+        var reserve = result.Graph.Edge("OrderService.CheckoutAndNotify", EdgeKind.Calls, "IInventoryService.Reserve");
+
+        Assert.NotNull(reserve.Occurrences.Single().Context?.TransactionScope);
+        Assert.Null(publish.Occurrences.Single().Context);
     }
 }
