@@ -147,4 +147,14 @@ public class PlantedFactsTests
         Assert.Equal(1.0, projects["Shop.Web"].Instability);
         Assert.True(projects["Shop.Shared"].AfferentCoupling >= 4);
     }
+
+    [Fact]
+    public async Task Flags_a_query_inside_a_loop()
+    {
+        var (_, findings) = await Fixture.AnalyzeAsync(AnalysisMode.Safe);
+
+        var finding = Assert.Single(findings.Findings, f => f.RuleId == "AL-DATA-001");
+
+        Assert.Contains("InventoryService.Available reads stock_items inside a foreach loop", finding.Message, StringComparison.Ordinal);
+    }
 }

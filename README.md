@@ -110,6 +110,7 @@ Two runs on the same input produce byte-identical `graph.json` and `findings.jso
 | `AL-COV-001` | Project failed to load | major |
 | `AL-COV-002` | More than 10% of a project's references unresolved | minor |
 | `AL-DYN-001` | Call through reflection or `dynamic` | info |
+| `AL-DATA-001` | EF Core query or write inside a loop (N+1 query) | major |
 
 ## Exit codes
 
