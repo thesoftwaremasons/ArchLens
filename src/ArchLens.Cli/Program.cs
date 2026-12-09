@@ -65,5 +65,59 @@ mcp.SetAction(async (result, cancellationToken) =>
     return ExitCodes.Success;
 });
 
-var root = new RootCommand("ArchLens: evidence-backed architecture analysis for .NET.") { analyze, mcp };
+var dashboardPath = new Argument<string>("path")
+{
+    Description = "A folder that holds a .archlens snapshot folder, or the .archlens folder itself.",
+    DefaultValueFactory = _ => ".",
+};
+var snapshotId = new Option<string?>("--snapshot") { Description = "The snapshot id to show. Defaults to the latest." };
+var port = new Option<int>("--port") { Description = "Local port for the dashboard. The next free port is used if it is taken.", DefaultValueFactory = _ => 5178 };
+var noOpen = new Option<bool>("--no-open") { Description = "Do not open a browser." };
+var export = new Option<string?>("--export") { Description = "Write a static copy of the dashboard with the snapshot to this folder instead of serving it, for hosting or sharing." };
+var dashboard = new Command("dashboard", "Open a snapshot in the dashboard, served on localhost. Read-only.")
+{
+    dashboardPath,
+    snapshotId,
+    port,
+    noOpen,
+    export,
+};
+dashboard.SetAction((result, cancellationToken) => DashboardCommand.RunAsync(
+    result.GetValue(dashboardPath)!,
+    result.GetValue(snapshotId),
+    result.GetValue(port),
+    !result.GetValue(noOpen),
+    result.GetValue(export),
+    cancellationToken));
+
+var checkPath = new Argument<string>("path")
+{
+    Description = "A folder that holds a .archlens snapshot folder, or the .archlens folder itself.",
+    DefaultValueFactory = _ => ".",
+};
+var checkSnapshot = new Option<string?>("--snapshot") { Description = "The snapshot id to check. Defaults to the latest." };
+var failOn = new Option<string>("--fail-on") { Description = "Lowest severity that fails the check.", DefaultValueFactory = _ => "major" };
+failOn.AcceptOnlyFromAmong("info", "minor", "major", "critical");
+var baseline = new Option<string?>("--baseline") { Description = "A findings.json, or a snapshot folder, whose findings are accepted. Only new findings fail the check." };
+var checkFormat = new Option<string>("--format") { Description = "Console output format.", DefaultValueFactory = _ => "text" };
+checkFormat.AcceptOnlyFromAmong("text", "json");
+var checkNoColor = new Option<bool>("--no-color") { Description = "Plain text output without colors or styling." };
+var check = new Command("check", "Fail (exit code 1) when the latest snapshot has new findings at or above a severity. For CI; run archlens analyze first.")
+{
+    checkPath,
+    checkSnapshot,
+    failOn,
+    baseline,
+    checkFormat,
+    checkNoColor,
+};
+check.SetAction((result, _) => CheckCommand.RunAsync(
+    result.GetValue(checkPath)!,
+    result.GetValue(checkSnapshot),
+    result.GetValue(failOn)!,
+    result.GetValue(baseline),
+    result.GetValue(checkFormat) == "json",
+    result.GetValue(checkNoColor) || !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("NO_COLOR"))));
+
+var root = new RootCommand("ArchLens: evidence-backed architecture analysis for .NET.") { analyze, check, dashboard, mcp };
 return await root.Parse(args).InvokeAsync().ConfigureAwait(false);
