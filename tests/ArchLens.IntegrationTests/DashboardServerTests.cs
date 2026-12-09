@@ -16,7 +16,7 @@ public sealed class DashboardServerTests : IDisposable
         var assets = Directory.CreateDirectory(Path.Combine(_root, "assets")).FullName;
         File.WriteAllText(Path.Combine(snapshot, "graph.json"), """{"nodes":[]}""");
         File.WriteAllText(Path.Combine(snapshot, "extraction-shop.inventory.json"), "{}");
-        File.WriteAllText(Path.Combine(_root, ".archlens", "secret.json"), "{}");
+        File.WriteAllText(Path.Combine(_root, ".archlens", "secret.json"), """{"secret":true}""");
         File.WriteAllText(Path.Combine(assets, "index.html"), "<!doctype html><title>ArchLens</title>");
         _server = new DashboardServer(snapshot, assets);
         _server.Start(Random.Shared.Next(20000, 40000));
@@ -54,7 +54,8 @@ public sealed class DashboardServerTests : IDisposable
     public async Task RefusesPathsOutsideTheServedFolders(string path)
     {
         using var response = await _client.GetAsync(_server.Address + path, TestContext.Current.CancellationToken);
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.False(response.IsSuccessStatusCode);
+        Assert.DoesNotContain("secret", await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken), StringComparison.Ordinal);
     }
 
     [Fact]
