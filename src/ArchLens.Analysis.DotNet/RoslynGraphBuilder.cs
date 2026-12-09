@@ -61,6 +61,11 @@ internal sealed partial class RoslynGraphBuilder
         foreach (var project in projects)
         {
             var node = _graph.AddNode(NodeKind.Project, $"proj:{Relative(project.FilePath!)}", project.Name.Split('(')[0], container.Id, language: "csharp");
+            if (ProjectFile.Read(project.FilePath!).IsTest)
+            {
+                node.Attributes["isTest"] = true;
+            }
+
             var assembly = _graph.AddNode(NodeKind.Assembly, $"asm:{project.AssemblyName}", project.AssemblyName, node.Id);
             _assemblies[project.AssemblyName] = assembly;
             _inputFiles.Add(project.FilePath!);
