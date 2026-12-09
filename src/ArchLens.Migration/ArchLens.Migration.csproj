@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <ProjectReference Include="..\ArchLens.Findings\ArchLens.Findings.csproj" />
+    <ProjectReference Include="..\ArchLens.Distributed\ArchLens.Distributed.csproj" />
   </ItemGroup>
 </Project>
