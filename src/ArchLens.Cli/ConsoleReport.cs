@@ -25,13 +25,21 @@ internal static class ConsoleReport
 
     public static IAnsiConsole Create(TextWriter writer, bool noColor, bool redirected)
     {
+        var plain = noColor || redirected;
         var console = AnsiConsole.Create(new AnsiConsoleSettings
         {
-            Ansi = noColor || redirected ? AnsiSupport.No : AnsiSupport.Detect,
-            ColorSystem = noColor || redirected ? ColorSystemSupport.NoColors : ColorSystemSupport.Detect,
+            Ansi = plain ? AnsiSupport.No : AnsiSupport.Detect,
+            ColorSystem = plain ? ColorSystemSupport.NoColors : ColorSystemSupport.Detect,
             Interactive = redirected ? InteractionSupport.No : InteractionSupport.Detect,
+            Enrichment = new ProfileEnrichment { UseDefaultEnrichers = !plain },
             Out = new AnsiConsoleOutput(writer),
         });
+        if (plain)
+        {
+            console.Profile.Capabilities.Ansi = false;
+            console.Profile.Capabilities.ColorSystem = ColorSystem.NoColors;
+        }
+
         if (redirected)
         {
             console.Profile.Width = 120;
