@@ -121,6 +121,19 @@ Two runs on the same input produce byte-identical `graph.json` and `findings.jso
 | 4 | Usage error |
 | 130 | Cancelled |
 
+## How it is built
+
+| Project | Role |
+|---|---|
+| `ArchLens.Graph` | Language-neutral graph model, stable ids, deterministic JSON, Tarjan SCC, roll-ups and coupling metrics |
+| `ArchLens.Analysis.DotNet` | The Roslyn adapter: safe and trusted loading, declarations, calls, references, tables, and loop and transaction context. The only project that references `Microsoft.CodeAnalysis` |
+| `ArchLens.Findings` | Rules that turn the graph into findings with severity, confidence and evidence |
+| `ArchLens.Migration` | Extraction impact analysis for a proposed service boundary |
+| `ArchLens.Cli` | The `archlens` command |
+| `dashboard/` | Vue 3 + Cytoscape.js snapshot explorer |
+
+Engines only see the graph, so another language adapter can feed the same rules.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
