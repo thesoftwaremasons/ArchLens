@@ -4,6 +4,10 @@ ArchLens analyzes a .NET solution and produces an evidence-backed architecture g
 
 Every edge points at the file and span that proves it. Every finding says how confident it is and why. The output is deterministic JSON, so it can be diffed in CI or handed to an AI agent as ground truth.
 
+**[Live demo](https://thesoftwaremasons.github.io/ArchLens/)**: the dashboard with ArchLens's analysis of [Microsoft eShop](https://github.com/dotnet/eShop) (28 projects, safe mode), rebuilt on every push to `main`.
+
+![Extraction impact of Ordering.Infrastructure in eShop](docs/images/eshop-extraction.png)
+
 > Status: early development. The CLI, graph format and rules will change before 1.0.
 
 ## Quick start
@@ -33,7 +37,11 @@ ArchLens · SampleApplication.slnx · safe mode
    • Order → OrderLine → Order (high)
 ```
 
-In a terminal the output is coloured and shows a spinner while it works. Output is plain when redirected, with `--no-color`, or when `NO_COLOR` is set. `--format json` prints only JSON.
+In a terminal it looks like this, with an extraction report from `--extract Shop.Inventory`:
+
+![archlens analyze output in a terminal](docs/images/cli.png)
+
+The output is coloured and shows a spinner while it works. Output is plain when redirected, with `--no-color`, or when `NO_COLOR` is set. `--format json` prints only JSON.
 
 ## Extraction impact
 
@@ -116,13 +124,19 @@ A small Vue 3 and Cytoscape.js app for exploring a snapshot: the dependency grap
 
 ![ArchLens dashboard showing the Shop.Inventory extraction report](docs/images/dashboard.png)
 
+Build it once, then open your latest snapshot with `archlens dashboard`:
+
 ```bash
 cd dashboard
-npm install
-npm run dev
+npm ci
+npm run build
+cd ..
+dotnet run --project src/ArchLens.Cli -- dashboard path/to/your/solution-folder
 ```
 
-It opens with a sample snapshot of `fixtures/SampleApplication`. Use **Open snapshot folder** to load one of your own from `.archlens/snapshots/<id>/`. Everything runs in the browser, and no code or results leave your machine.
+The command finds the `.archlens` folder, serves the dashboard on `http://localhost:5178` (or the next free port) with the latest snapshot loaded, and opens your browser. Use `--snapshot <id>` for an older snapshot, `--port` to pick a port and `--no-open` to skip the browser. `--export <folder>` writes a static copy of the dashboard with the snapshot instead, ready to host anywhere; the live demo is built that way by `.github/workflows/pages.yml`. The server listens on localhost only and serves nothing but the dashboard and that snapshot's JSON files.
+
+For working on the dashboard itself, `npm run dev` starts it with a sample snapshot of `fixtures/SampleApplication`. **Open snapshot folder** also loads your own: pick the `.archlens` folder (the newest snapshot in it is used) or one `snapshots/<id>` folder. The header shows which snapshot is loaded. Everything runs in the browser, and no code or results leave your machine.
 
 If the repository sits in a folder whose path contains `#` (for example `C:\Users\me\c#workspace`), Vite cannot load the app, and `npm run dev` stops with an explanation. Move the repository, or map the folder to a drive letter first: `subst A: "C:\Users\me\c#workspace"`, then run from `A:\ArchLens\dashboard`.
 
