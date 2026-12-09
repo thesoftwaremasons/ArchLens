@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ArchLens.Graph/ArchLens.Graph.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ArchLens.UnitTests/ArchLens.UnitTests.csproj" />
+  </Folder>
+</Solution>
