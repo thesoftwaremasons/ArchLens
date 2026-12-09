@@ -551,7 +551,7 @@ internal sealed partial class RoslynGraphBuilder
 
         private void Invocation(InvocationExpressionSyntax invocation)
         {
-            if (Source(invocation) is not { } source)
+            if (Source(invocation) is not { } source || IsNameOf(invocation))
             {
                 return;
             }
@@ -748,6 +748,10 @@ internal sealed partial class RoslynGraphBuilder
                 ? UnresolvedReason.MissingReference
                 : UnresolvedReason.CompilationError;
         }
+
+        private bool IsNameOf(InvocationExpressionSyntax invocation) =>
+            invocation.Expression is IdentifierNameSyntax { Identifier.ValueText: "nameof" }
+            && _model.GetConstantValue(invocation, _cancellationToken).HasValue;
 
         private static string InvokedText(InvocationExpressionSyntax invocation)
         {
