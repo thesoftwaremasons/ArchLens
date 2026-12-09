@@ -6,6 +6,7 @@
     <Project Path="src/ArchLens.Graph/ArchLens.Graph.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/ArchLens.IntegrationTests/ArchLens.IntegrationTests.csproj" />
     <Project Path="tests/ArchLens.UnitTests/ArchLens.UnitTests.csproj" />
   </Folder>
 </Solution>
