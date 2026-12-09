@@ -1,7 +1,7 @@
 {
   "schema": "urn:archlens:schema:findings:0.1.0",
   "schemaVersion": "0.1.0",
-  "snapshotId": "s_e8921b03cfe5cdb3",
+  "snapshotId": "s_49ef0250fa7c53e7",
   "findings": [
     {
       "id": "f_1f6de09d9afc9d4e",
@@ -110,6 +110,40 @@
         "Interface and virtual calls are linked to the declared member only."
       ],
       "assumptions": []
+    },
+    {
+      "id": "f_18483f2c12f8afbd",
+      "ruleId": "AL-DATA-001",
+      "title": "Database query inside a loop",
+      "category": "data",
+      "severity": "major",
+      "confidence": "certain",
+      "subjects": {
+        "nodes": [
+          "n_d9afcfe3bceaf460",
+          "n_047faa448d01eccf"
+        ],
+        "edges": [
+          "r_5213693be7e961c1"
+        ]
+      },
+      "evidence": [
+        "e_5d41f3e0ec6903d5"
+      ],
+      "evidenceMode": "disjunctive",
+      "message": "InventoryService.Available reads stock_items inside a foreach loop (src/Shop.Inventory/InventoryService.cs:30:25)",
+      "explanation": "Each iteration issues its own database round trip, so the cost grows with the size of the collection. This is the classic N+1 query.",
+      "metrics": {
+        "loopDepth": 1,
+        "sites": 1
+      },
+      "limitations": [
+        "Only EF Core DbSet access is detected. A call into a helper that queries is not followed."
+      ],
+      "assumptions": [
+        "The loop runs more than once in production."
+      ],
+      "remediation": "Load the stock_items rows for the whole collection in one query before the loop, for example with Where(x => ids.Contains(x.Id))."
     },
     {
       "id": "f_d3a443fe4f062534",

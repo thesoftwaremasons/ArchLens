@@ -1,12 +1,12 @@
 {
   "schema": "urn:archlens:schema:extraction:0.1.0",
   "schemaVersion": "0.1.0",
-  "snapshotId": "s_e8921b03cfe5cdb3",
+  "snapshotId": "s_49ef0250fa7c53e7",
   "module": "Shop.Inventory",
   "matchedBy": "project",
   "summary": {
     "moduleTypes": 2,
-    "moduleMethods": 3,
+    "moduleMethods": 4,
     "inboundCallEdges": 2,
     "outboundCallEdges": 0,
     "callsInLoops": 1,
@@ -50,6 +50,7 @@
     {
       "table": "stock_items",
       "moduleReaders": [
+        "InventoryService.Available",
         "InventoryService.Reserve"
       ],
       "moduleWriters": [],
@@ -171,8 +172,8 @@
       },
       "evidence": [
         "e_0a9c52e8b464abc1",
-        "e_569f055af5adcc2f",
-        "e_e45041a31a7c6e30",
+        "e_60dbaf52b422d2f1",
+        "e_7f5581313ad3a05e",
         "e_f4e2020640800c7e"
       ],
       "evidenceMode": "disjunctive",
