@@ -559,7 +559,7 @@ internal sealed partial class RoslynGraphBuilder
             _owner._referencesTotal++;
             var info = _model.GetSymbolInfo(invocation, _cancellationToken);
             var context = _context.For(invocation);
-            var location = Location(invocation);
+            var location = CallSite(invocation);
 
             if (info.Symbol is IMethodSymbol method)
             {
@@ -796,6 +796,17 @@ internal sealed partial class RoslynGraphBuilder
         }
 
         private SourceLocation Location(SyntaxNode node) => _owner.Location(node.SyntaxTree, node.Span);
+
+        private SourceLocation CallSite(InvocationExpressionSyntax invocation)
+        {
+            var start = invocation.Expression switch
+            {
+                MemberAccessExpressionSyntax access => access.Name.SpanStart,
+                MemberBindingExpressionSyntax binding => binding.Name.SpanStart,
+                _ => invocation.SpanStart,
+            };
+            return _owner.Location(invocation.SyntaxTree, Microsoft.CodeAnalysis.Text.TextSpan.FromBounds(start, invocation.Span.End));
+        }
 
         [GeneratedRegex(@"\s+")]
         private static partial Regex WhitespacePattern();
