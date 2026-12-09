@@ -13,6 +13,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\ArchLens.Graph\ArchLens.Graph.csproj" />
-    <ProjectReference Include="..\..\src\ArchLens.Findings\ArchLens.Findings.csproj" />
+    <ProjectReference Include="..\..\src\ArchLens.Migration\ArchLens.Migration.csproj" />
+    <ProjectReference Include="..\..\src\ArchLens.Analysis.DotNet\ArchLens.Analysis.DotNet.csproj" />
   </ItemGroup>
 </Project>

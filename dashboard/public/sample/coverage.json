@@ -1,0 +1,32 @@
+{
+  "snapshotId": "s_f826d74739d0e050",
+  "mode": "trusted",
+  "projects": {
+    "total": 8,
+    "loaded": 8,
+    "failed": []
+  },
+  "documents": {
+    "total": 42,
+    "analyzed": 42,
+    "generated": 24
+  },
+  "compilationErrors": 3,
+  "references": {
+    "total": 59,
+    "resolved": 54,
+    "ambiguous": 0,
+    "unresolved": 5,
+    "unresolvedByReason": {
+      "dynamic_dispatch": 1,
+      "missing_reference": 3,
+      "reflection": 1
+    },
+    "resolvedRatio": 0.9152542372881356
+  },
+  "limitations": [
+    "Interface and virtual calls are linked to the declared member only.",
+    "Calls into framework and package assemblies are counted but not stored as edges.",
+    "Dependency injection registrations and reflection targets are not resolved."
+  ]
+}

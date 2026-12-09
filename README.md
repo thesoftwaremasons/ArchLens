@@ -26,9 +26,57 @@ Graph: 94 nodes, 73 edges
 │ info  │ AL-DYN-001   │ PluginLoader.Load calls code through reflection                                                               │
 ```
 
+## Extraction impact
+
+Before you carve a module out of a monolith, ask ArchLens what will break:
+
+```bash
+archlens analyze MySolution.sln --trust --extract Shop.Inventory
+```
+
+`--extract` takes a project name or a namespace prefix, and can be repeated. ArchLens treats the module as a future service and reports:
+
+| Rule | What it finds |
+|---|---|
+| `AL-EXT-001` | A call that crosses the boundary from inside a loop. After extraction, each iteration is a network round trip (an N+1). |
+| `AL-EXT-002` | A transaction whose calls and table writes would end up in two services. |
+| `AL-EXT-003` | A table the module and the rest of the system both use. Critical when both sides write it. |
+| `AL-EXT-004` | A two-way dependency, so the new service and the monolith would call each other. |
+
+The report also lists the inbound and outbound calls, the tables that move with the module, and the types that become API contracts. On the sample application:
+
+```text
+── Extraction impact: Shop.Inventory ──────────────────────────────────
+2 types, 3 methods. Calls in: 2, calls out: 0, contract types: 1
+Network N+1 risks: 1, split transactions: 1, shared tables: 1
+  critical AL-EXT-002 OrderService.Checkout opens a transaction covering IInventoryService.Reserve
+           (moves to Shop.Inventory) and table Orders, PaymentLedger.Record, Repository.Add (stays)
+  major    AL-EXT-001 OrderService.PlaceAsync calls IInventoryService.Reserve inside a foreach loop
+  major    AL-EXT-003 Shop.Inventory uses Products (writes from InventoryService.Discontinue),
+           and so does the rest of the system (reads from OrderService.Quote)
+```
+
+Loops include `foreach`, `for`, `while`, `do`, LINQ-to-objects lambdas and `Parallel`. `IQueryable` lambdas are not loops, because they turn into SQL. Tables come from EF Core `DbSet` properties, using the `[Table]` name when one is set.
+
+## Dashboard
+
+A small Vue 3 and Cytoscape.js app for exploring a snapshot: the dependency graph at project, namespace or type level, every finding with its evidence, coupling metrics with the main-sequence chart, and the extraction reports.
+
+![ArchLens dashboard showing the Shop.Inventory extraction report](docs/images/dashboard.png)
+
+```bash
+cd dashboard
+npm install
+npm run dev
+```
+
+It opens with a sample snapshot of `fixtures/SampleApplication`. Use **Open snapshot folder** to load one of your own from `.archlens/snapshots/<id>/`. Everything runs in the browser, and no code or results leave your machine.
+
 ## Safe mode and `--trust`
 
-Loading a project with MSBuild runs build logic from the repository. ArchLens therefore defaults to **safe mode**: it reads project files as XML, compiles sources against the framework reference assemblies, and never evaluates MSBuild or runs source generators. Package types stay unresolved and every edge is capped at `high` confidence.
+Loading a project with MSBuild runs build logic from the repository. ArchLens therefore defaults to **safe mode**: it reads project files, `Directory.Build.props` and `Directory.Packages.props` as XML, compiles sources against the framework reference assemblies, and never evaluates MSBuild or runs source generators. Every edge is capped at `high` confidence.
+
+NuGet packages that are already in your local cache are referenced as metadata, with their dependencies taken from each `.nuspec`. Add `--fetch-packages` to download missing ones from nuget.org. Only `lib/` and `ref/` assemblies are extracted (to `~/.archlens/packages`) and read; no package scripts, targets or analyzers run. On Microsoft eShop this lifts resolved references from 31% to 84% without executing any of its build.
 
 Pass `--trust` on code you would build anyway, such as your own repositories or CI:
 
@@ -46,6 +94,7 @@ Each run writes a snapshot to `.archlens/snapshots/<id>/`:
 | `graph.json` | Nodes, edges with every call site, and the evidence for each |
 | `findings.json` | Cycles, coverage problems and dynamic calls, each with severity, confidence and evidence |
 | `coverage.json` | Projects loaded, references resolved, and why the rest were not |
+| `extraction-<module>.json` | The extraction impact report for each `--extract` module |
 | `metrics.json` | Afferent and efferent coupling, instability, abstractness and distance from the main sequence per project and namespace; fan-in and fan-out per type |
 | `manifest.json` | Input, mode and time of the run |
 
@@ -61,6 +110,7 @@ Two runs on the same input produce byte-identical `graph.json` and `findings.jso
 | `AL-COV-001` | Project failed to load | major |
 | `AL-COV-002` | More than 10% of a project's references unresolved | minor |
 | `AL-DYN-001` | Call through reflection or `dynamic` | info |
+| `AL-DATA-001` | EF Core query or write inside a loop (N+1 query) | major |
 
 ## Exit codes
 
@@ -70,6 +120,19 @@ Two runs on the same input produce byte-identical `graph.json` and `findings.jso
 | 3 | Analysis failed |
 | 4 | Usage error |
 | 130 | Cancelled |
+
+## How it is built
+
+| Project | Role |
+|---|---|
+| `ArchLens.Graph` | Language-neutral graph model, stable ids, deterministic JSON, Tarjan SCC, roll-ups and coupling metrics |
+| `ArchLens.Analysis.DotNet` | The Roslyn adapter: safe and trusted loading, declarations, calls, references, tables, and loop and transaction context. The only project that references `Microsoft.CodeAnalysis` |
+| `ArchLens.Findings` | Rules that turn the graph into findings with severity, confidence and evidence |
+| `ArchLens.Migration` | Extraction impact analysis for a proposed service boundary |
+| `ArchLens.Cli` | The `archlens` command |
+| `dashboard/` | Vue 3 + Cytoscape.js snapshot explorer |
+
+Engines only see the graph, so another language adapter can feed the same rules.
 
 ## Contributing
 
