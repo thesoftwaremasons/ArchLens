@@ -5,6 +5,11 @@
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>archlens</ToolCommandName>
     <PackageId>ArchLens</PackageId>
+    <Description>Evidence-backed architecture analysis for .NET: dependency graph, cycles, coupling metrics, extraction impact for splitting a monolith, a local dashboard, CI checks and a read-only MCP server for AI agents.</Description>
+    <PackageTags>architecture;roslyn;static-analysis;dependency-graph;microservices;modular-monolith;mcp;dotnet-tool</PackageTags>
+    <PackageProjectUrl>https://github.com/thesoftwaremasons/ArchLens</PackageProjectUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RollForward>Major</RollForward>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="ArchLens.IntegrationTests" />
@@ -12,6 +17,9 @@
   <ItemGroup>
     <PackageReference Include="System.CommandLine" />
     <PackageReference Include="Spectre.Console" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
   <ItemGroup Condition="Exists('..\..\dashboard\dist\index.html')">
     <Content Include="..\..\dashboard\dist\**" LinkBase="dashboard" CopyToOutputDirectory="PreserveNewest" />

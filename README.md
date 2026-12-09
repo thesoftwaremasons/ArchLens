@@ -12,13 +12,23 @@ Every edge points at the file and span that proves it. Every finding says how co
 
 ## Quick start
 
-Requires the .NET 10 SDK.
+Requires the .NET 10 SDK. Install the `archlens` tool from NuGet and run it on a solution:
+
+```bash
+dotnet tool install --global ArchLens
+archlens analyze path/to/MyApp.sln
+archlens dashboard path/to/solution-folder
+```
+
+Or build it from source and try it on the sample application:
 
 ```bash
 git clone https://github.com/thesoftwaremasons/ArchLens.git
 cd ArchLens
 dotnet run --project src/ArchLens.Cli -- analyze fixtures/SampleApplication
 ```
+
+To install your own build as a tool, build the dashboard first so it is bundled, then pack: `cd dashboard && npm ci && npm run build && cd .. && dotnet pack src/ArchLens.Cli -o packages && dotnet tool install --global ArchLens --add-source packages`.
 
 ```text
 ArchLens · SampleApplication.slnx · safe mode
@@ -124,15 +134,13 @@ A small Vue 3 and Cytoscape.js app for exploring a snapshot: the dependency grap
 
 ![ArchLens dashboard showing the Shop.Inventory extraction report](docs/images/dashboard.png)
 
-Build it once, then open your latest snapshot with `archlens dashboard`:
+The installed tool bundles it. Open your latest snapshot with:
 
 ```bash
-cd dashboard
-npm ci
-npm run build
-cd ..
-dotnet run --project src/ArchLens.Cli -- dashboard path/to/your/solution-folder
+archlens dashboard path/to/your/solution-folder
 ```
+
+From source, build the dashboard once (`cd dashboard && npm ci && npm run build`), then run `dotnet run --project src/ArchLens.Cli -- dashboard path/to/your/solution-folder`.
 
 The command finds the `.archlens` folder, serves the dashboard on `http://localhost:5178` (or the next free port) with the latest snapshot loaded, and opens your browser. Use `--snapshot <id>` for an older snapshot, `--port` to pick a port and `--no-open` to skip the browser. `--export <folder>` writes a static copy of the dashboard with the snapshot instead, ready to host anywhere; the live demo is built that way by `.github/workflows/pages.yml`. The server listens on localhost only and serves nothing but the dashboard and that snapshot's JSON files.
 
