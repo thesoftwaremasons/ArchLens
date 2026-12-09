@@ -13,6 +13,9 @@
     <PackageReference Include="System.CommandLine" />
     <PackageReference Include="Spectre.Console" />
   </ItemGroup>
+  <ItemGroup Condition="Exists('..\..\dashboard\dist\index.html')">
+    <Content Include="..\..\dashboard\dist\**" LinkBase="dashboard" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\ArchLens.Analysis.DotNet\ArchLens.Analysis.DotNet.csproj" />
     <ProjectReference Include="..\ArchLens.Migration\ArchLens.Migration.csproj" />
