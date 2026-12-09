@@ -7,11 +7,15 @@
     <PackageId>ArchLens</PackageId>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="ArchLens.IntegrationTests" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="System.CommandLine" />
     <PackageReference Include="Spectre.Console" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\ArchLens.Analysis.DotNet\ArchLens.Analysis.DotNet.csproj" />
     <ProjectReference Include="..\ArchLens.Migration\ArchLens.Migration.csproj" />
+    <ProjectReference Include="..\ArchLens.Mcp\ArchLens.Mcp.csproj" />
   </ItemGroup>
 </Project>

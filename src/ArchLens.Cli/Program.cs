@@ -1,5 +1,6 @@
 using System.CommandLine;
 using ArchLens.Cli;
+using ArchLens.Mcp;
 
 var path = new Argument<string>("path")
 {
@@ -40,5 +41,20 @@ analyze.SetAction((result, cancellationToken) => AnalyzeCommand.RunAsync(
     result.GetValue(format) == "json",
     cancellationToken));
 
-var root = new RootCommand("ArchLens: evidence-backed architecture analysis for .NET.") { analyze };
+var snapshots = new Argument<string>("path")
+{
+    Description = "A folder that holds a .archlens snapshot folder, or the snapshot folder itself.",
+    DefaultValueFactory = _ => ".",
+};
+var mcp = new Command("mcp", "Serve saved snapshots to AI agents over the Model Context Protocol (stdio). Read-only: it never analyzes, builds or changes code.")
+{
+    snapshots,
+};
+mcp.SetAction(async (result, cancellationToken) =>
+{
+    await ArchLensServer.RunStdioAsync(new SnapshotStore(SnapshotStore.Locate(result.GetValue(snapshots)!)), cancellationToken).ConfigureAwait(false);
+    return ExitCodes.Success;
+});
+
+var root = new RootCommand("ArchLens: evidence-backed architecture analysis for .NET.") { analyze, mcp };
 return await root.Parse(args).InvokeAsync().ConfigureAwait(false);
