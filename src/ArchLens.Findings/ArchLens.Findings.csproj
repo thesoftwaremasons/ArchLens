@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\ArchLens.Graph\ArchLens.Graph.csproj" />
+  </ItemGroup>
+</Project>
