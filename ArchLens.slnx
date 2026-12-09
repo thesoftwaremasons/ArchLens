@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/ArchLens.Analysis.DotNet/ArchLens.Analysis.DotNet.csproj" />
     <Project Path="src/ArchLens.Cli/ArchLens.Cli.csproj" />
+    <Project Path="src/ArchLens.Distributed/ArchLens.Distributed.csproj" />
     <Project Path="src/ArchLens.Findings/ArchLens.Findings.csproj" />
     <Project Path="src/ArchLens.Graph/ArchLens.Graph.csproj" />
     <Project Path="src/ArchLens.Mcp/ArchLens.Mcp.csproj" />
