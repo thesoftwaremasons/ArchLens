@@ -148,7 +148,7 @@ public static class ExtractionImpactAnalyzer
                     ["insideParticipants"] = inside.Count,
                     ["outsideParticipants"] = outside.Count,
                 },
-                ["Transactions are recognised by BeginTransaction, TransactionScope, Commit and Complete; ambient or framework-managed transactions are not seen."])
+                ["Transactions are recognised by BeginTransaction*, TransactionScope, Commit* and Complete; ambient or framework-managed transactions are not seen."])
             {
                 Assumptions = [$"{module.Name} gets its own database or connection."],
                 Remediation = "Use a saga with compensating actions or an outbox, or move the boundary so the transaction stays inside one service.",

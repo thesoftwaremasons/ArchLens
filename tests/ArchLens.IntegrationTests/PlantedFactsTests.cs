@@ -157,4 +157,16 @@ public class PlantedFactsTests
 
         Assert.Contains("InventoryService.Available reads stock_items inside a foreach loop", finding.Message, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task Ends_a_transaction_scope_at_a_commit_helper()
+    {
+        var (result, _) = await Fixture.AnalyzeAsync(AnalysisMode.Safe);
+
+        var publish = result.Graph.Edge("OrderService.CheckoutAndNotify", EdgeKind.Calls, "PaymentLedger.Record");
+        var reserve = result.Graph.Edge("OrderService.CheckoutAndNotify", EdgeKind.Calls, "IInventoryService.Reserve");
+
+        Assert.NotNull(reserve.Occurrences.Single().Context?.TransactionScope);
+        Assert.Null(publish.Occurrences.Single().Context);
+    }
 }
